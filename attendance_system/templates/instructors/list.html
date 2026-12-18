@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Instructors{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Instructors</h1><p>Teaching staff and their course loads.</p></div>
+  <div class="actions"><a class="btn primary" href="{{ url_for('instructors.create') }}">+ Add instructor</a></div></div>
+<div class="card flush">
+  <form class="filters" method="get">
+    <div class="grow"><label for="q">Search</label><input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="Name, email or username"></div>
+    <div><label for="department_id">Department</label><select id="department_id" name="department_id"><option value="">All</option>
+      {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if filters.department_id == d.id }}>{{ d.name }}</option>{% endfor %}</select></div>
+    <div class="btns"><button class="btn primary" type="submit">Apply</button><a class="btn" href="{{ url_for('instructors.list_instructors') }}">Reset</a></div>
+  </form>
+  <div class="table-wrap"><table><thead><tr><th>Name</th><th>Title</th><th>Department</th><th>Office</th><th class="num">Courses</th><th></th></tr></thead><tbody>
+    {% for i in instructors %}<tr><td><a href="{{ url_for('instructors.detail', instructor_id=i.id) }}"><strong>{{ i.full_name }}</strong></a><div class="muted-text">{{ i.email or '' }}</div></td>
+      <td>{{ i.title }}</td><td>{{ i.department }}</td><td>{{ i.office or '—' }}</td><td class="num">{{ i.course_count }}</td>
+      <td class="actions-cell"><a class="btn sm" href="{{ url_for('instructors.edit', instructor_id=i.id) }}">Edit</a>
+        {{ m.delete_button(url_for('instructors.delete', instructor_id=i.id), 'Delete ' ~ i.full_name ~ '?') }}</td></tr>
+    {% else %}<tr><td colspan="6" class="empty">No instructors found.</td></tr>{% endfor %}
+  </tbody></table></div><div class="count">{{ instructors|length }} instructor(s)</div>
+</div>
+{% endblock %}

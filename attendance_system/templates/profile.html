@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Profile &amp; Password</h1><p>Manage your account details.</p></div></div>
+{% set pe = errors if errors.get('_action') == 'profile' else {} %}
+{% set ce = errors if errors.get('_action') == 'password' else {} %}
+<div class="grid cols-2">
+  <div class="card"><h2>Personal information</h2>
+    <form method="post" novalidate>{{ m.csrf() }}<input type="hidden" name="action" value="profile">
+      <div class="form-grid">
+        <div class="field full"><label>Username</label><input type="text" value="{{ user['username'] }}" disabled></div>
+        {{ m.field('full_name', 'Full name', request.form if pe else None, user, pe, required=true, cls='full') }}
+        {{ m.field('email', 'Email', request.form if pe else None, user, pe, type='email') }}
+        {{ m.field('phone', 'Phone', request.form if pe else None, user, pe) }}
+      </div>
+      <p style="margin-top:18px"><button class="btn primary" type="submit">Save changes</button></p>
+    </form>
+    {% if detail %}<hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+      <dl class="kv">
+        <dt>Role</dt><dd><span class="badge role-{{ user['role'] }}">{{ user['role']|capitalize }}</span></dd>
+        <dt>Department</dt><dd>{{ detail['department'] }}</dd>
+        {% if user['role'] == 'student' %}<dt>Student ID</dt><dd>{{ detail['student_code'] }}</dd><dt>Level</dt><dd>{{ detail['level'] }}</dd>
+        {% else %}<dt>Title</dt><dd>{{ detail['title'] }}</dd><dt>Office</dt><dd>{{ detail['office'] or '—' }}</dd>{% endif %}
+      </dl>{% endif %}
+  </div>
+  <div class="card"><h2>Change password</h2>
+    <form method="post" novalidate>{{ m.csrf() }}<input type="hidden" name="action" value="password">
+      <div class="form-grid" style="grid-template-columns:1fr">
+        {{ m.field('current_password', 'Current password', None, None, ce, type='password', required=true, extra='autocomplete="current-password"') }}
+        {{ m.field('new_password', 'New password', None, None, ce, type='password', required=true, hint='At least 8 characters with a letter and a digit.', extra='autocomplete="new-password"') }}
+        {{ m.field('confirm', 'Confirm new password', None, None, ce, type='password', required=true, extra='autocomplete="new-password"') }}
+      </div>
+      <p style="margin-top:18px"><button class="btn primary" type="submit">Update password</button></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

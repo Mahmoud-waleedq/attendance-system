@@ -1,0 +1,6 @@
+{% extends "base.html" if g.user else "base_public.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<div class="err-page"><div class="code">{{ code }}</div><h2 style="margin-top:12px">{{ message }}</h2>
+  <p><a class="btn primary" href="{{ url_for('main.dashboard') if g.user else url_for('auth.login') }}">{{ 'Back to dashboard' if g.user else 'Go to sign in' }}</a></p></div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Welcome, {{ g.user['full_name'] }}</h1><p>{{ g.instructor['title'] }} · {{ g.instructor['department'] }}</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('sessions.generate') }}">Generate sessions</a><a class="btn primary" href="{{ url_for('sessions.create') }}">+ New session</a></div></div>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="stat"><div class="label">My courses</div><div class="value">{{ stats.courses }}</div><div class="sub">{{ stats.sessions }} sessions in total</div></div>
+  <div class="stat"><div class="label">My students</div><div class="value">{{ stats.students }}</div><div class="sub">enrolled across my courses</div></div>
+  <div class="stat"><div class="label">Average attendance</div><div class="value {{ stats.overall_rate|rate_class }}">{{ stats.overall_rate|pct }}</div></div>
+  <div class="stat"><div class="label">Pending attendance</div><div class="value {{ 'warn' if stats.pending_sessions else 'good' }}">{{ stats.pending_sessions }}</div><div class="sub">past sessions not yet marked</div></div>
+</div>
+
+<div class="grid cols-2">
+  <div class="card flush"><div class="card-head"><h2>Today's sessions</h2></div>
+    <div class="table-wrap"><table><tbody>
+      {% for s in today_sessions %}<tr><td><strong>{{ s.course_code }}</strong><div class="muted-text">{{ s.start_time }}–{{ s.end_time }} · {{ s.room or '—' }}</div></td>
+        <td>{{ s.marked }}/{{ s.enrolled }} marked</td><td class="actions-cell"><a class="btn primary sm" href="{{ url_for('sessions.take_attendance', session_id=s.id) }}">Take attendance</a></td></tr>
+      {% else %}<tr><td class="empty">No sessions scheduled for today.</td></tr>{% endfor %}
+    </tbody></table></div></div>
+  <div class="card flush"><div class="card-head"><h2>Needs attendance</h2><a href="{{ url_for('sessions.list_sessions', state='pending') }}">View all →</a></div>
+    <div class="table-wrap"><table><tbody>
+      {% for s in pending %}<tr><td><strong>{{ s.course_code }}</strong><div class="muted-text">{{ s.session_date }} · {{ s.start_time }}</div></td>
+        <td class="actions-cell"><a class="btn sm" href="{{ url_for('sessions.take_attendance', session_id=s.id) }}">Mark now</a></td></tr>
+      {% else %}<tr><td class="empty">All caught up ✓</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+
+<div class="grid cols-2">
+  <div class="card"><h2>Attendance distribution</h2>{{ m.stack(stats.totals) }}</div>
+  <div class="card flush"><div class="card-head"><h2>My students at risk</h2><a href="{{ url_for('reports.index', at_risk=1) }}#students">Full list →</a></div>
+    <div class="table-wrap"><table><tbody>
+      {% for s in stats.at_risk %}<tr><td><a href="{{ url_for('students.detail', student_id=s.id) }}">{{ s.full_name }}</a><div class="muted-text">{{ s.student_code }}</div></td><td style="width:45%">{{ m.rate_cell(s.rate) }}</td></tr>
+      {% else %}<tr><td class="empty">No students below {{ at_risk_threshold|int }}%.</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}

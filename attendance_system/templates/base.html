@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Attendance System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+{% set role = g.user['role'] %}
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-logo">✓</div><div>Attendance<br><span style="font-weight:400;font-size:.8rem;color:#94a3b8">Management System</span></div></div>
+    <nav class="nav">
+      <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep == 'main.dashboard' }}"><span class="ico">▦</span>Dashboard</a>
+      {% if role == 'admin' %}
+        <div class="nav-label">Manage</div>
+        <a href="{{ url_for('students.list_students') }}" class="{{ 'active' if ep.startswith('students.') }}"><span class="ico">🎓</span>Students</a>
+        <a href="{{ url_for('instructors.list_instructors') }}" class="{{ 'active' if ep.startswith('instructors.') }}"><span class="ico">👤</span>Instructors</a>
+        <a href="{{ url_for('courses.list_courses') }}" class="{{ 'active' if ep.startswith('courses.') }}"><span class="ico">📚</span>Courses</a>
+        <a href="{{ url_for('sessions.list_sessions') }}" class="{{ 'active' if ep.startswith('sessions.') }}"><span class="ico">🗓</span>Sessions &amp; Attendance</a>
+        <div class="nav-label">Insights</div>
+        <a href="{{ url_for('reports.index') }}" class="{{ 'active' if ep.startswith('reports.') }}"><span class="ico">📊</span>Reports &amp; Statistics</a>
+        <div class="nav-label">Administration</div>
+        <a href="{{ url_for('admin.users') }}" class="{{ 'active' if ep.startswith('admin.users') or ep.startswith('admin.reset') or ep.startswith('admin.toggle') }}"><span class="ico">🔐</span>User Accounts</a>
+        <a href="{{ url_for('admin.departments') }}" class="{{ 'active' if ep.startswith('admin.depart') or ep.startswith('admin.delete_depart') }}"><span class="ico">🏛</span>Departments</a>
+      {% elif role == 'instructor' %}
+        <div class="nav-label">Teaching</div>
+        <a href="{{ url_for('courses.list_courses') }}" class="{{ 'active' if ep.startswith('courses.') }}"><span class="ico">📚</span>My Courses</a>
+        <a href="{{ url_for('sessions.list_sessions') }}" class="{{ 'active' if ep.startswith('sessions.') }}"><span class="ico">🗓</span>Sessions &amp; Attendance</a>
+        <a href="{{ url_for('students.list_students') }}" class="{{ 'active' if ep.startswith('students.') }}"><span class="ico">🎓</span>My Students</a>
+        <div class="nav-label">Insights</div>
+        <a href="{{ url_for('reports.index') }}" class="{{ 'active' if ep.startswith('reports.') }}"><span class="ico">📊</span>Reports &amp; Statistics</a>
+      {% else %}
+        <div class="nav-label">Study</div>
+        <a href="{{ url_for('courses.list_courses') }}" class="{{ 'active' if ep.startswith('courses.') }}"><span class="ico">📚</span>My Courses</a>
+        <a href="{{ url_for('portal.my_attendance') }}" class="{{ 'active' if ep.startswith('portal.') }}"><span class="ico">✅</span>My Attendance</a>
+      {% endif %}
+      <div class="nav-label">Account</div>
+      <a href="{{ url_for('main.profile') }}" class="{{ 'active' if ep == 'main.profile' }}"><span class="ico">⚙</span>Profile &amp; Password</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="who">{{ g.user['full_name'] }}</div>
+      <div style="margin-bottom:10px"><span class="badge role-{{ role }}">{{ role|capitalize }}</span></div>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn sm" style="width:100%;justify-content:center" type="submit">Sign out</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flashes">
+          {% for cat, msg in messages %}<div class="flash {{ cat }}"><span>{{ msg }}</span><a class="close" style="cursor:pointer">✕</a></div>{% endfor %}
+        </div>{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

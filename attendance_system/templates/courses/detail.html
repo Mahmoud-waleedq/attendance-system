@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set role = g.user['role'] %}
+{% block title %}{{ course.code }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ course.code }} · {{ course.name }}</h1><p>{{ course.department }} · {{ course.semester }} · {{ course.credit_hours }} credit hours</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('courses.list_courses') }}">← Back</a>
+    {% if role != 'student' %}<a class="btn" href="{{ url_for('sessions.list_sessions', course_id=course.id) }}">Sessions</a>
+      <a class="btn" href="{{ url_for('reports.index', course_id=course.id) }}">Report</a>{% endif %}
+    {% if role == 'admin' %}<a class="btn primary" href="{{ url_for('courses.edit', course_id=course.id) }}">Edit</a>{% endif %}</div></div>
+<div class="card"><dl class="kv">
+  <dt>Instructor</dt><dd>{{ course.instructor_name or '— unassigned —' }}</dd>
+  <dt>Timetable</dt><dd>{% if course.schedule_day %}{{ course.schedule_day }} {{ course.start_time }}–{{ course.end_time }} · {{ course.room or 'room TBA' }}{% else %}Not scheduled{% endif %}</dd>
+  <dt>Enrolled students</dt><dd>{{ course.enrolled }}</dd><dt>Sessions</dt><dd>{{ course.session_count }}</dd></dl></div>
+
+{% if role != 'student' %}
+<div class="grid {{ 'cols-2' if role == 'admin' else '' }}">
+  <div class="card flush"><div class="card-head"><h2>Enrolled students ({{ roster|length }})</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Dept.</th><th></th></tr></thead><tbody>
+      {% for s in roster %}<tr><td>{{ s.student_code }}</td><td><a href="{{ url_for('students.detail', student_id=s.id) }}">{{ s.full_name }}</a></td><td>{{ s.department_code }}</td>
+        <td class="actions-cell">{% if role == 'admin' %}{{ m.delete_button(url_for('courses.unenroll', course_id=course.id, student_id=s.id), 'Remove ' ~ s.full_name ~ ' from this course? Their attendance marks for the course will be deleted.', 'Remove') }}{% endif %}</td></tr>
+      {% else %}<tr><td colspan="4" class="empty">No students enrolled.</td></tr>{% endfor %}
+    </tbody></table></div></div>
+  {% if role == 'admin' %}
+  <div class="card flush"><div class="card-head"><h2>Enroll students</h2></div>
+    <form method="post" action="{{ url_for('courses.enroll', course_id=course.id) }}">{{ m.csrf() }}
+      <div class="table-wrap" style="max-height:380px;overflow-y:auto"><table><tbody>
+        {% for s in available %}<tr><td style="width:36px"><input type="checkbox" name="student_ids" value="{{ s.id }}" id="av{{ s.id }}"></td>
+          <td><label for="av{{ s.id }}" style="font-weight:500;margin:0">{{ s.full_name }}</label></td><td class="muted-text">{{ s.student_code }} · {{ s.department_code }}</td></tr>
+        {% else %}<tr><td class="empty">All active students are already enrolled.</td></tr>{% endfor %}
+      </tbody></table></div>
+      {% if available %}<div class="sticky-bar"><span class="muted-text">{{ available|length }} available</span><button class="btn primary" type="submit">Enroll selected</button></div>{% endif %}
+    </form></div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

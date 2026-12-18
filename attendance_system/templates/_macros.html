@@ -1,0 +1,61 @@
+{# Reusable form/field/badge macros #}
+{% macro value_of(name, form, obj) -%}
+  {%- if form and name in form -%}{{ form[name] }}
+  {%- elif obj and name in obj.keys() and obj[name] is not none -%}{{ obj[name] }}{%- endif -%}
+{%- endmacro %}
+
+{% macro field(name, label, form, obj, errors, type='text', required=false, hint='', placeholder='', extra='', cls='') %}
+  <div class="field {{ cls }} {{ 'has-error' if errors.get(name) }}">
+    <label for="{{ name }}">{{ label }}{% if required %} <span class="req">*</span>{% endif %}</label>
+    <input type="{{ type }}" id="{{ name }}" name="{{ name }}" {% if type != 'password' %}value="{{ value_of(name, form, obj) }}"{% endif %}
+           placeholder="{{ placeholder }}" {{ extra|safe }} {{ 'required' if required }}>
+    {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
+    {% if errors.get(name) %}<div class="err">{{ errors[name] }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro select(name, label, options, form, obj, errors, key='id', text='name', blank='— Select —', required=false, cls='') %}
+  {% set current = value_of(name, form, obj)|string %}
+  <div class="field {{ cls }} {{ 'has-error' if errors.get(name) }}">
+    <label for="{{ name }}">{{ label }}{% if required %} <span class="req">*</span>{% endif %}</label>
+    <select id="{{ name }}" name="{{ name }}" {{ 'required' if required }}>
+      {% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
+      {% for o in options %}
+        {% set ov = (o[key] if o is mapping or o.keys is defined else o)|string %}
+        <option value="{{ ov }}" {{ 'selected' if ov == current }}>{{ o[text] if (o is mapping or o.keys is defined) else o }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.get(name) %}<div class="err">{{ errors[name] }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro status_badge(status) %}<span class="badge {{ status }}">{{ status|capitalize }}</span>{% endmacro %}
+
+{% macro rate_cell(value) %}
+  <div class="rate-cell">
+    <div class="meter"><span class="{{ value|rate_class }}" style="width: {{ value or 0 }}%"></span></div>
+    <span class="rate {{ value|rate_class }}">{{ value|pct }}</span>
+  </div>
+{% endmacro %}
+
+{% macro delete_button(action, message, label='Delete') %}
+  <form class="inline" method="post" action="{{ action }}" data-confirm="{{ message }}">
+    {{ csrf() }}<button class="btn danger sm" type="submit">{{ label }}</button>
+  </form>
+{% endmacro %}
+
+{% macro stack(totals) %}
+  {% set t = totals.total or 1 %}
+  <div class="stack" title="Attendance distribution">
+    <span class="seg-present" style="width: {{ 100 * totals.present / t }}%"></span>
+    <span class="seg-late" style="width: {{ 100 * totals.late / t }}%"></span>
+    <span class="seg-absent" style="width: {{ 100 * totals.absent / t }}%"></span>
+    <span class="seg-excused" style="width: {{ 100 * totals.excused / t }}%"></span>
+  </div>
+  <div class="legend">
+    <span><i class="seg-present"></i>Present {{ totals.present }}</span><span><i class="seg-late"></i>Late {{ totals.late }}</span>
+    <span><i class="seg-absent"></i>Absent {{ totals.absent }}</span><span><i class="seg-excused"></i>Excused {{ totals.excused }}</span>
+  </div>
+{% endmacro %}

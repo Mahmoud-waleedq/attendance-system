@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set editing = course is not none %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} course{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit course' if editing else 'Add course' }}</h1></div></div>
+{% set f = form if form else ({'credit_hours': 3, 'semester': 'Fall 2026'} if not editing else None) %}
+<div class="card"><form method="post" novalidate>{{ m.csrf() }}
+  <div class="form-grid">
+    {{ m.field('code', 'Course code', f, course, errors, required=true, placeholder='e.g. CS101') }}
+    {{ m.field('name', 'Course name', f, course, errors, required=true) }}
+    {{ m.select('department_id', 'Department', departments, f, course, errors, required=true) }}
+    {{ m.select('instructor_id', 'Instructor', instructors, f, course, errors, text='full_name', blank='— Unassigned —') }}
+    {{ m.field('credit_hours', 'Credit hours', f, course, errors, type='number', required=true, extra='min="1" max="6"') }}
+    {{ m.field('semester', 'Semester', f, course, errors, required=true) }}
+    <div class="full"><h3 style="margin-top:6px">Weekly timetable <span class="muted-text" style="font-weight:400">(optional — used to generate sessions automatically)</span></h3></div>
+    {{ m.select('schedule_day', 'Day', days, f, course, errors, blank='— None —') }}
+    {{ m.field('room', 'Room', f, course, errors) }}
+    {{ m.field('start_time', 'Start time', f, course, errors, type='time') }}
+    {{ m.field('end_time', 'End time', f, course, errors, type='time') }}
+  </div>
+  <p style="margin-top:22px" class="actions"><button class="btn primary" type="submit">{{ 'Save changes' if editing else 'Create course' }}</button>
+    <a class="btn" href="{{ url_for('courses.list_courses') }}">Cancel</a></p>
+</form></div>
+{% endblock %}

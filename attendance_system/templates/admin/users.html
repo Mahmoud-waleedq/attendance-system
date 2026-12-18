@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}User accounts{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>User Accounts</h1><p>Enable or disable accounts and reset forgotten passwords. Create students and instructors from their own pages.</p></div></div>
+<div class="card flush">
+  <form class="filters" method="get">
+    <div class="grow"><label for="q">Search</label><input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="Username, name or email"></div>
+    <div><label for="role">Role</label><select id="role" name="role"><option value="">All roles</option>
+      {% for r in ['admin','instructor','student'] %}<option value="{{ r }}" {{ 'selected' if filters.role == r }}>{{ r|capitalize }}</option>{% endfor %}</select></div>
+    <div class="btns"><button class="btn primary" type="submit">Apply</button><a class="btn" href="{{ url_for('admin.users') }}">Reset</a></div>
+  </form>
+  <div class="table-wrap"><table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Last login</th><th>Reset password</th><th></th></tr></thead><tbody>
+    {% for u in users %}<tr><td><strong>{{ u.username }}</strong></td><td>{{ u.full_name }}<div class="muted-text">{{ u.email or '' }}</div></td>
+      <td><span class="badge role-{{ u.role }}">{{ u.role|capitalize }}</span></td>
+      <td><span class="badge {{ 'active' if u.is_active else 'disabled' }}">{{ 'Active' if u.is_active else 'Disabled' }}</span></td><td>{{ u.last_login or 'Never' }}</td>
+      <td><form class="inline" method="post" action="{{ url_for('admin.reset_password', user_id=u.id) }}" style="display:flex;gap:6px">{{ m.csrf() }}
+        <input type="text" name="new_password" placeholder="New password" style="width:140px;padding:4px 8px" autocomplete="off"><button class="btn sm" type="submit">Reset</button></form></td>
+      <td class="actions-cell"><form class="inline" method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}">{{ m.csrf() }}
+        <button class="btn sm {{ 'danger' if u.is_active }}" type="submit">{{ 'Disable' if u.is_active else 'Enable' }}</button></form></td></tr>
+    {% else %}<tr><td colspan="7" class="empty">No users found.</td></tr>{% endfor %}
+  </tbody></table></div><div class="count">{{ users|length }} account(s)</div>
+</div>
+{% endblock %}

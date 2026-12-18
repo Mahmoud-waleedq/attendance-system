@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ student.full_name }}</h1><p>Student ID {{ student.student_code }} · {{ student.department }} · Level {{ student.level }}</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('students.list_students') }}">← Back</a>
+  {% if g.user['role'] == 'admin' %}<a class="btn primary" href="{{ url_for('students.edit', student_id=student.id) }}">Edit</a>{% endif %}</div></div>
+<div class="grid cols-2">
+  <div class="card"><h2>Details</h2><dl class="kv">
+    <dt>Status</dt><dd><span class="badge {{ student.status }}">{{ student.status|capitalize }}</span></dd>
+    <dt>Email</dt><dd>{{ student.email or '—' }}</dd><dt>Phone</dt><dd>{{ student.phone or '—' }}</dd>
+    <dt>Username</dt><dd>{{ student.username }}</dd><dt>Enrolled since</dt><dd>{{ student.enrollment_date }}</dd></dl></div>
+  <div class="card flush"><div class="card-head"><h2>Attendance by course</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Course</th><th class="num">P</th><th class="num">L</th><th class="num">A</th><th class="num">E</th><th style="width:170px">Rate</th></tr></thead><tbody>
+      {% for c in summary %}<tr><td><strong>{{ c.code }}</strong></td><td class="num">{{ c.present }}</td><td class="num">{{ c.late }}</td><td class="num">{{ c.absent }}</td><td class="num">{{ c.excused }}</td><td>{{ m.rate_cell(c.rate) }}</td></tr>
+      {% else %}<tr><td colspan="6" class="empty">Not enrolled in any course.</td></tr>{% endfor %}
+    </tbody></table></div><div class="count">P = present · L = late · A = absent · E = excused</div></div>
+</div>
+<div class="card flush"><div class="card-head"><h2>Recent attendance records</h2></div>
+  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Course</th><th>Time</th><th>Status</th><th>Note</th></tr></thead><tbody>
+    {% for r in records %}<tr><td>{{ r.session_date }}</td><td>{{ r.course_code }}</td><td>{{ r.start_time }}</td><td>{{ m.status_badge(r.status) }}</td><td>{{ r.note or '' }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">No attendance recorded yet.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

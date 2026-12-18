@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Hello, {{ g.user['full_name'] }}</h1><p>ID {{ g.student['student_code'] }} · {{ g.student['department'] }} · Level {{ g.student['level'] }}</p></div>
+  <div class="actions"><a class="btn primary" href="{{ url_for('portal.my_attendance') }}">Full attendance history</a></div></div>
+
+{% if totals.rate is not none and totals.rate < at_risk_threshold %}
+  <div class="flash danger"><span>⚠ Your overall attendance ({{ totals.rate|pct }}) is below the required {{ at_risk_threshold|int }}%. Please speak with your instructors.</span></div>{% endif %}
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="stat"><div class="label">Overall attendance</div><div class="value {{ totals.rate|rate_class }}">{{ totals.rate|pct }}</div></div>
+  <div class="stat"><div class="label">Present / late</div><div class="value">{{ totals.present + totals.late }}</div></div>
+  <div class="stat"><div class="label">Absences</div><div class="value {{ 'bad' if totals.absent else '' }}">{{ totals.absent }}</div><div class="sub">{{ totals.excused }} excused</div></div>
+  <div class="stat"><div class="label">Courses</div><div class="value">{{ summary|length }}</div></div>
+</div>
+
+<div class="card flush"><div class="card-head"><h2>Attendance by course</h2></div>
+  <div class="table-wrap"><table><thead><tr><th>Course</th><th class="num">Present</th><th class="num">Late</th><th class="num">Absent</th><th class="num">Excused</th><th style="width:240px">Rate</th></tr></thead><tbody>
+    {% for c in summary %}<tr><td><strong>{{ c.code }}</strong> · {{ c.name }}</td><td class="num">{{ c.present }}</td><td class="num">{{ c.late }}</td><td class="num">{{ c.absent }}</td><td class="num">{{ c.excused }}</td><td>{{ m.rate_cell(c.rate) }}</td></tr>
+    {% else %}<tr><td colspan="6" class="empty">You are not enrolled in any courses yet.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+
+<div class="card flush"><div class="card-head"><h2>Upcoming classes</h2></div>
+  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Course</th><th>Time</th><th>Room</th></tr></thead><tbody>
+    {% for s in upcoming %}<tr><td>{{ s.session_date }}</td><td><strong>{{ s.course_code }}</strong> · {{ s.course_name }}</td><td>{{ s.start_time }}–{{ s.end_time }}</td><td>{{ s.room or '—' }}</td></tr>
+    {% else %}<tr><td colspan="4" class="empty">No upcoming classes scheduled.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

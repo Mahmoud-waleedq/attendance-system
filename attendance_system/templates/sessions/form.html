@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set editing = session is not none %}
+{% block title %}{{ 'Edit' if editing else 'New' }} session{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit session' if editing else 'New session' }}</h1></div></div>
+{% set f = form if form else None %}
+<div class="card"><form method="post" novalidate>{{ m.csrf() }}
+  <div class="form-grid">
+    {{ m.select('course_id', 'Course', courses, f, session, errors, text='name', required=true, cls='full') }}
+    {{ m.field('session_date', 'Date', f, session, errors, type='date', required=true) }}
+    {{ m.field('room', 'Room', f, session, errors) }}
+    {{ m.field('start_time', 'Start time', f, session, errors, type='time', required=true) }}
+    {{ m.field('end_time', 'End time', f, session, errors, type='time', required=true) }}
+    {{ m.field('topic', 'Topic', f, session, errors, cls='full', placeholder='What is covered in this session?') }}
+  </div>
+  <p style="margin-top:22px" class="actions"><button class="btn primary" type="submit">{{ 'Save changes' if editing else 'Create session' }}</button>
+    <a class="btn" href="{{ url_for('sessions.list_sessions') }}">Cancel</a></p>
+</form></div>
+{% endblock %}

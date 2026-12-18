@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Generate sessions{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Generate sessions from timetable</h1>
+  <p>Creates one session for every week in the range, using the course's weekly day and time. Existing sessions are skipped.</p></div></div>
+<div class="card" style="max-width:640px">
+  {% if errors.get('_') %}<div class="flash danger">{{ errors['_'] }}</div>{% endif %}
+  <form method="post" novalidate>{{ m.csrf() }}
+    <div class="form-grid">
+      {{ m.select('course_id', 'Course', courses, form, none, errors, text='name', required=true, cls='full') }}
+      {{ m.field('date_from', 'From date', form, none, errors, type='date', required=true) }}
+      {{ m.field('date_to', 'To date', form, none, errors, type='date', required=true) }}
+    </div>
+    <p style="margin-top:22px" class="actions"><button class="btn primary" type="submit">Generate</button><a class="btn" href="{{ url_for('sessions.list_sessions') }}">Cancel</a></p>
+  </form>
+</div>
+{% endblock %}

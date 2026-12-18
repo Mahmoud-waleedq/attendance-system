@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Departments</h1></div></div>
+<div class="grid cols-2" style="grid-template-columns:2fr 1fr;align-items:start">
+  <div class="card flush"><div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th class="num">Students</th><th class="num">Instructors</th><th class="num">Courses</th><th></th></tr></thead><tbody>
+    {% for d in departments %}<tr><td><strong>{{ d.code }}</strong></td><td>{{ d.name }}</td><td class="num">{{ d.student_count }}</td><td class="num">{{ d.instructor_count }}</td><td class="num">{{ d.course_count }}</td>
+      <td class="actions-cell">{{ m.delete_button(url_for('admin.delete_department', dept_id=d.id), 'Delete department ' ~ d.name ~ '?') }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+  <div class="card"><h2>Add department</h2>
+    <form method="post" novalidate>{{ m.csrf() }}
+      <div class="form-grid" style="grid-template-columns:1fr">
+        {{ m.field('code', 'Code', form, none, errors, required=true, placeholder='e.g. MT') }}
+        {{ m.field('name', 'Name', form, none, errors, required=true) }}
+      </div><p style="margin-top:16px"><button class="btn primary" type="submit">Add department</button></p>
+    </form></div>
+</div>
+{% endblock %}

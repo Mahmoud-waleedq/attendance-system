@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set editing = instructor is not none %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} instructor{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit instructor' if editing else 'Add instructor' }}</h1></div></div>
+{% set f = form if form else ({'title': 'Lecturer'} if not editing else None) %}
+<div class="card">
+  {% if errors.get('_') %}<div class="flash danger">{{ errors['_'] }}</div>{% endif %}
+  <form method="post" novalidate>{{ m.csrf() }}
+    <div class="form-grid">
+      {{ m.field('full_name', 'Full name', f, instructor, errors, required=true) }}
+      {{ m.field('title', 'Academic title', f, instructor, errors, required=true) }}
+      {{ m.select('department_id', 'Department', departments, f, instructor, errors, required=true) }}
+      {{ m.field('office', 'Office', f, instructor, errors) }}
+      {{ m.field('email', 'Email', f, instructor, errors, type='email') }}
+      {{ m.field('phone', 'Phone', f, instructor, errors) }}
+      {% if not editing %}
+        {{ m.field('username', 'Username', f, none, errors, required=true) }}
+        {{ m.field('password', 'Initial password', f, none, errors, type='password', required=true, hint='At least 8 characters with a letter and a digit.', extra='autocomplete="new-password"') }}
+      {% endif %}
+    </div>
+    <p style="margin-top:22px" class="actions"><button class="btn primary" type="submit">{{ 'Save changes' if editing else 'Add instructor' }}</button>
+      <a class="btn" href="{{ url_for('instructors.list_instructors') }}">Cancel</a></p>
+  </form>
+</div>
+{% endblock %}

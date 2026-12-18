@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Take attendance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ session.course_code }} · {{ session.course_name }}</h1>
+  <p>{{ session.session_date }} · {{ session.start_time }}–{{ session.end_time }}{% if session.room %} · {{ session.room }}{% endif %}{% if session.topic %} · {{ session.topic }}{% endif %}</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('sessions.list_sessions', course_id=session.course_id) }}">← Back</a></div></div>
+{% if session.session_date > today %}<div class="flash warning"><span>This session is in the future. You can still record attendance in advance.</span></div>{% endif %}
+<div class="card flush">
+  <form method="post" id="attendance-form">{{ m.csrf() }}
+    <div class="filters"><span style="font-weight:600;align-self:center">Mark everyone:</span>
+      <button type="button" class="btn sm" data-mark-all="present">Present</button><button type="button" class="btn sm" data-mark-all="late">Late</button>
+      <button type="button" class="btn sm" data-mark-all="absent">Absent</button><button type="button" class="btn sm" data-mark-all="excused">Excused</button></div>
+    <div class="table-wrap"><table><thead><tr><th style="width:110px">Student ID</th><th>Name</th><th>Status</th><th>Note (optional)</th></tr></thead><tbody>
+      {% for r in roster %}{% set sid = r.student_id %}
+      <tr data-student="{{ sid }}"><td>{{ r.student_code }}</td><td><strong>{{ r.full_name }}</strong></td>
+        <td><div class="seg">
+          {% for st in statuses %}<input type="radio" name="status_{{ sid }}" id="s{{ sid }}{{ st }}" value="{{ st }}" {{ 'checked' if r.status == st }}><label class="l-{{ st }}" for="s{{ sid }}{{ st }}">{{ st|capitalize }}</label>{% endfor %}
+        </div></td>
+        <td><input class="note-input" type="text" name="note_{{ sid }}" value="{{ r.note or '' }}" maxlength="200" placeholder="e.g. medical leave"></td></tr>
+      {% else %}<tr><td colspan="4" class="empty">No students are enrolled in this course.</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if roster %}<div class="sticky-bar">
+      <div class="legend" style="margin:0"><span><i class="seg-present"></i><b id="count-present">0</b> present</span><span><i class="seg-late"></i><b id="count-late">0</b> late</span>
+        <span><i class="seg-absent"></i><b id="count-absent">0</b> absent</span><span><i class="seg-excused"></i><b id="count-excused">0</b> excused</span><span class="muted-text"><b id="count-unmarked">0</b> unmarked</span></div>
+      <button class="btn primary" type="submit">Save attendance</button></div>{% endif %}
+  </form>
+</div>
+{% endblock %}

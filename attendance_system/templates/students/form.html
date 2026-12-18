@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set editing = student is not none %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} student{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit student' if editing else 'Add student' }}</h1>
+  <p>{% if editing %}{{ student.full_name }} · {{ student.student_code }}{% else %}Creates the student record and their login account.{% endif %}</p></div></div>
+{% set f = form if form else (({'student_code': new_code, 'status': 'active', 'level': 1, 'enrollment_date': today}) if not editing else None) %}
+<div class="card">
+  {% if errors.get('_') %}<div class="flash danger">{{ errors['_'] }}</div>{% endif %}
+  <form method="post" novalidate>{{ m.csrf() }}
+    <div class="form-grid">
+      {{ m.field('full_name', 'Full name', f, student, errors, required=true) }}
+      {{ m.field('student_code', 'Student ID', f, student, errors, required=true) }}
+      {{ m.field('email', 'Email', f, student, errors, type='email') }}
+      {{ m.field('phone', 'Phone', f, student, errors) }}
+      {{ m.select('department_id', 'Department', departments, f, student, errors, text='name', required=true) }}
+      {{ m.select('level', 'Level / year', [1,2,3,4,5,6], f, student, errors, blank=none, required=true) }}
+      {{ m.select('status', 'Status', ['active','suspended','graduated'], f, student, errors, blank=none, required=true) }}
+      {{ m.field('enrollment_date', 'Enrollment date', f, student, errors, type='date', required=true) }}
+      {% if not editing %}
+        {{ m.field('username', 'Username', f, none, errors, required=true, hint='Used to sign in. Letters, digits, _ or .') }}
+        {{ m.field('password', 'Initial password', f, none, errors, type='password', required=true, hint='At least 8 characters with a letter and a digit.', extra='autocomplete="new-password"') }}
+      {% endif %}
+    </div>
+    <p style="margin-top:22px" class="actions"><button class="btn primary" type="submit">{{ 'Save changes' if editing else 'Add student' }}</button>
+      <a class="btn" href="{{ url_for('students.list_students') }}">Cancel</a></p>
+  </form>
+</div>
+{% endblock %}

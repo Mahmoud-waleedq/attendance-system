@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ instructor.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ instructor.full_name }}</h1><p>{{ instructor.title }} · {{ instructor.department }}</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('instructors.list_instructors') }}">← Back</a><a class="btn primary" href="{{ url_for('instructors.edit', instructor_id=instructor.id) }}">Edit</a></div></div>
+<div class="grid cols-2"><div class="card"><h2>Details</h2><dl class="kv">
+  <dt>Email</dt><dd>{{ instructor.email or '—' }}</dd><dt>Phone</dt><dd>{{ instructor.phone or '—' }}</dd>
+  <dt>Office</dt><dd>{{ instructor.office or '—' }}</dd><dt>Username</dt><dd>{{ instructor.username }}</dd>
+  <dt>Account</dt><dd><span class="badge {{ 'active' if instructor.is_active else 'disabled' }}">{{ 'Active' if instructor.is_active else 'Disabled' }}</span></dd></dl></div></div>
+<div class="card flush"><div class="card-head"><h2>Assigned courses</h2></div>
+  <div class="table-wrap"><table><thead><tr><th>Code</th><th>Course</th><th>Schedule</th><th class="num">Students</th></tr></thead><tbody>
+    {% for c in courses %}<tr><td><a href="{{ url_for('courses.detail', course_id=c.id) }}">{{ c.code }}</a></td><td>{{ c.name }}</td>
+      <td>{% if c.schedule_day %}{{ c.schedule_day }} {{ c.start_time }}–{{ c.end_time }}{% else %}—{% endif %}</td><td class="num">{{ c.enrolled }}</td></tr>
+    {% else %}<tr><td colspan="4" class="empty">No courses assigned.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

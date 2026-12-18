@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Admin Dashboard</h1><p>Institution-wide overview of attendance.</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('sessions.list_sessions', state='pending') }}">Pending attendance</a>
+  <a class="btn primary" href="{{ url_for('reports.index') }}">Open reports</a></div></div>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="stat"><div class="label">Active students</div><div class="value">{{ stats.students }}</div><div class="sub">{{ stats.instructors }} instructors</div></div>
+  <div class="stat"><div class="label">Courses</div><div class="value">{{ stats.courses }}</div><div class="sub">{{ stats.sessions }} scheduled sessions</div></div>
+  <div class="stat"><div class="label">Overall attendance</div><div class="value {{ stats.overall_rate|rate_class }}">{{ stats.overall_rate|pct }}</div><div class="sub">present + late ÷ (present + late + absent)</div></div>
+  <div class="stat"><div class="label">Students at risk</div><div class="value {{ 'bad' if stats.at_risk_count else 'good' }}">{{ stats.at_risk_count }}</div><div class="sub">below {{ at_risk_threshold|int }}% attendance</div></div>
+</div>
+
+<div class="grid cols-2">
+  <div class="card"><h2>Attendance distribution</h2>{{ m.stack(stats.totals) }}
+    {% if stats.pending_sessions %}<p class="hint" style="margin-top:14px">⚠ {{ stats.pending_sessions }} past session(s) have no attendance recorded yet.</p>{% endif %}</div>
+  <div class="card flush"><div class="card-head"><h2>Lowest attendance by course</h2><a href="{{ url_for('reports.index') }}#courses">All courses →</a></div>
+    <div class="table-wrap"><table><tbody>
+      {% for c in by_course %}<tr><td><strong>{{ c.code }}</strong><div class="muted-text">{{ c.name }}</div></td><td style="width:42%">{{ m.rate_cell(c.rate) }}</td></tr>
+      {% else %}<tr><td class="empty">No attendance recorded yet.</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+
+<div class="card flush"><div class="card-head"><h2>Students needing attention</h2><a href="{{ url_for('reports.index', at_risk=1) }}#students">View full list →</a></div>
+  <div class="table-wrap"><table><thead><tr><th>Student</th><th>ID</th><th>Dept.</th><th class="num">Absent</th><th style="width:260px">Attendance</th></tr></thead><tbody>
+    {% for s in stats.at_risk %}<tr><td><a href="{{ url_for('students.detail', student_id=s.id) }}">{{ s.full_name }}</a></td><td>{{ s.student_code }}</td><td>{{ s.department }}</td><td class="num">{{ s.absent }}</td><td>{{ m.rate_cell(s.rate) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">🎉 No students are below the threshold.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

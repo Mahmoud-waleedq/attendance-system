@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Attendance System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  <section class="login-hero">
+    <div class="brand-logo" style="width:52px;height:52px;font-size:1.6rem">✓</div>
+    <h1>Student Attendance<br>Management System</h1>
+    <p>One place for students, courses, class schedules and attendance — with live reports that flag students at risk.</p>
+    <ul><li>Take attendance in seconds for every class session</li><li>Track attendance rates per student and per course</li><li>Separate dashboards for admins, instructors and students</li></ul>
+  </section>
+  <section class="login-panel">
+    <div class="login-box">
+      <h2>Welcome back</h2>
+      <p class="muted-text" style="margin-top:0">Sign in to your account to continue.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}<div class="flash {{ cat }}"><span>{{ msg }}</span></div>{% endfor %}
+      {% endwith %}
+      <form method="post" autocomplete="on">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field" style="margin-bottom:14px"><label for="username">Username</label>
+          <input type="text" id="username" name="username" required autofocus autocomplete="username"></div>
+        <div class="field" style="margin-bottom:18px"><label for="password">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password"></div>
+        <button class="btn primary" style="width:100%;justify-content:center;padding:10px" type="submit">Sign in</button>
+      </form>
+      <div class="demo"><strong>Demo accounts</strong> (see documentation)<br>
+        Admin: <code>admin</code> / <code>Admin@123</code><br>
+        Instructor: <code>instructor1</code> / <code>Instructor@123</code><br>
+        Student: <code>student1</code> / <code>Student@123</code></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
